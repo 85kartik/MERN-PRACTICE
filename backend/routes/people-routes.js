@@ -1,34 +1,31 @@
 import { Router } from 'express';
-import { ObjectId } from 'mongodb';
-import { createPeopleController } from '../controllers/people-controller.js';
+import {
+  listPeople, getPerson, addPerson, updatePerson, deletePerson,
+} from '../controllers/people-controller.js';
 import { validate } from '../../shared/validation.js';
 
-export function createPeopleRouter(people) {
-  const router = Router();
-  const controller = createPeopleController(people);
+const router = Router();
 
-  router.param('id', (req, res, next, id) => {
-    if (!/^[a-f\d]{24}$/i.test(id)) {
-      return res.status(400).json({ message: 'Invalid record ID.' });
-    }
-    req.personId = new ObjectId(id);
-    next();
-  });
+router.get('/', listPeople);
+router.get('/:id', validateId, getPerson);
+router.post('/', validateBody, addPerson);
+router.put('/:id', validateId, validateBody, updatePerson);
+router.delete('/:id', validateId, deletePerson);
 
-  router.get('/', controller.list);
-  router.get('/:id', controller.get);
-  router.post('/', validatePerson, controller.create);
-  router.put('/:id', validatePerson, controller.update);
-  router.delete('/:id', controller.remove);
-
-  return router;
+function validateId(req, res, next) {
+  if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid record ID.' });
+  }
+  next();
 }
 
-function validatePerson(req, res, next) {
+function validateBody(req, res, next) {
   const { data, errors } = validate(req.body);
   if (Object.keys(errors).length) {
     return res.status(400).json({ message: 'Check the highlighted fields.', errors });
   }
-  req.personDetails = data;
+  req.body = data;
   next();
 }
+
+export default router;

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createDatabaseClient, getPeopleCollection } from './config/database.js';
 import { handleError } from './middleware/error-handler.js';
 import { createPersonModel } from './models/person.js';
-import { createPeopleRouter } from './routes/people-routes.js';
+import peopleRouter from './routes/people-routes.js';
 
 const app = express();
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
@@ -11,7 +11,8 @@ const client = createDatabaseClient();
 const people = createPersonModel(getPeopleCollection(client));
 
 app.use(express.json({ limit: '16kb' }));
-app.use('/api/people', createPeopleRouter(people));
+app.locals.people = people;
+app.use('/api/people', peopleRouter);
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Endpoint not found.' }));
 
 app.get('/vendor/react.js', (_req, res) => {

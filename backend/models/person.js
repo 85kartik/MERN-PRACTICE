@@ -1,3 +1,5 @@
+import { ObjectId } from 'mongodb';
+
 export function createPersonModel(collection) {
   return {
     ensureIndexes() {
@@ -9,7 +11,7 @@ export function createPersonModel(collection) {
     },
 
     findById(id) {
-      return collection.findOne({ _id: id });
+      return collection.findOne({ _id: new ObjectId(id) });
     },
 
     async create(details) {
@@ -20,14 +22,14 @@ export function createPersonModel(collection) {
 
     update(id, details) {
       return collection.findOneAndUpdate(
-        { _id: id },
+        { _id: new ObjectId(id) },
         { $set: details },
         { returnDocument: 'after' }
       );
     },
 
     async remove(id) {
-      const { deletedCount } = await collection.deleteOne({ _id: id });
+      const { deletedCount } = await collection.deleteOne({ _id: new ObjectId(id) });
       return deletedCount > 0;
     },
   };
