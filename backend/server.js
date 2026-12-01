@@ -15,15 +15,15 @@ app.use('/api/people', createPeopleRouter(people));
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Endpoint not found.' }));
 
 app.get('/vendor/react.js', (_req, res) => {
-  res.sendFile(path('./node_modules/react/umd/react.production.min.js'));
+  res.sendFile(path('../node_modules/react/umd/react.production.min.js'));
 });
 app.get('/vendor/react-dom.js', (_req, res) => {
-  res.sendFile(path('./node_modules/react-dom/umd/react-dom.production.min.js'));
+  res.sendFile(path('../node_modules/react-dom/umd/react-dom.production.min.js'));
 });
 app.get('/validation.js', (_req, res) => {
-  res.sendFile(path('./shared/validation.js'));
+  res.sendFile(path('../shared/validation.js'));
 });
-app.use(express.static(path('./views')));
+app.use(express.static(path('../frontend')));
 app.use(handleError);
 
 const port = Number(process.env.PORT || 3000);

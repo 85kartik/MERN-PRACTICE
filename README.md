@@ -11,16 +11,18 @@ A MERN project for adding, viewing, editing, and deleting student and teacher re
 
 The server listens on the local machine and the app does not require accounts.
 
-## MVC folder structure
+## Project structure
 
-- `models/person.js` handles MongoDB queries and the unique email index.
-- `views/` contains the React app, form, list, HTML, and CSS.
-- `controllers/people-controller.js` calls the model and returns HTTP responses.
-- `routes/people-routes.js` connects API endpoints to controllers and checks requests.
-- `shared/validation.js` checks the same fields in the React form and Express API.
-- `config/database.js` creates the MongoDB client and selects the collection.
-- `middleware/error-handler.js` returns API errors.
-- `server.js` connects these parts and starts Express.
+- `frontend/` contains the React app, form, list, HTML, and CSS.
+- `backend/server.js` starts Express and serves the frontend.
+- `backend/models/` handles MongoDB records and the unique email index.
+- `backend/controllers/` calls the model and sends HTTP responses.
+- `backend/routes/` connects REST endpoints to controllers and validates requests.
+- `backend/config/` configures the MongoDB connection.
+- `backend/middleware/` handles API errors.
+- `shared/validation.js` contains rules used by both the frontend and the backend.
+
+Run npm commands from the project root. Express serves the React frontend and API on the same port.
 
 ## REST API
 

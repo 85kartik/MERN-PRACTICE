@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { createPeopleController } from '../controllers/people-controller.js';
-import { validate } from '../shared/validation.js';
+import { validate } from '../../shared/validation.js';
 
 export function createPeopleRouter(people) {
   const router = Router();
