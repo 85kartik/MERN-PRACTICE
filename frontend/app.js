@@ -12,18 +12,30 @@ const emptyForm = {
   group: '',
 };
 
-async function request(url, options) {
+async function requestPeople(method = 'GET', id = null, details) {
+  const url = id ? endpoint + '/' + id : endpoint;
+  const options = { method };
+  if (details) {
+    options.headers = { 'Content-Type': 'application/json' };
+    options.body = JSON.stringify(details);
+  }
+
   const response = await fetch(url, options);
   if (response.status === 204) return;
+
   const body = await response.json();
-  if (!response.ok) throw Object.assign(new Error(body.message), { fields: body.errors });
+  if (!response.ok) {
+    const error = new Error(body.message);
+    error.fields = body.errors;
+    throw error;
+  }
   return body;
 }
 
 function App() {
   const [people, setPeople] = useState([]);
   const [form, setForm] = useState(emptyForm);
-  const [editing, setEditing] = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [listError, setListError] = useState('');
@@ -32,11 +44,11 @@ function App() {
   const [busy, setBusy] = useState(false);
   const formRef = useRef(null);
 
-  async function load() {
+  async function loadPeople() {
     setLoading(true);
     setListError('');
     try {
-      setPeople(await request(endpoint));
+      setPeople(await requestPeople());
     } catch (error) {
       setListError(error.message);
     } finally {
@@ -44,25 +56,32 @@ function App() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { loadPeople(); }, []);
 
-  function change(event) {
+  function changeField(event) {
     const { name, value } = event.target;
     setForm((previous) => ({ ...previous, [name]: value }));
-    setErrors((previous) => ({
-      ...previous, [name]: undefined, ...(name === 'role' ? { group: undefined } : {}),
-    }));
+    setErrors((previous) => {
+      const next = { ...previous };
+      delete next[name];
+      if (name === 'role') delete next.group;
+      return next;
+    });
     setFormError('');
   }
 
-  function reset() {
-    setForm(emptyForm);
-    setEditing(null);
+  function showForm(values, id) {
+    setForm(values);
+    setEditingId(id);
     setErrors({});
     setFormError('');
   }
 
-  async function save(event) {
+  function resetForm() {
+    showForm(emptyForm, null);
+  }
+
+  async function savePerson(event) {
     event.preventDefault();
     setStatus('');
     setFormError('');
@@ -75,16 +94,16 @@ function App() {
     }
     setBusy(true);
     try {
-      const person = await request(editing ? endpoint + '/' + editing : endpoint, {
-        method: editing ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      setPeople((previous) => editing
-        ? previous.map((item) => item._id === person._id ? person : item)
-        : [person, ...previous]);
-      setStatus(editing ? 'Changes saved.' : 'Person added.');
-      reset();
+      const method = editingId ? 'PUT' : 'POST';
+      const person = await requestPeople(method, editingId, data);
+      if (editingId) {
+        setPeople((previous) => previous.map((item) => item._id === editingId ? person : item));
+        setStatus('Changes saved.');
+      } else {
+        setPeople((previous) => [person, ...previous]);
+        setStatus('Person added.');
+      }
+      resetForm();
     } catch (error) {
       if (error.fields) setErrors(error.fields);
       setFormError(error.message);
@@ -93,25 +112,22 @@ function App() {
     }
   }
 
-  function edit(person) {
+  function editPerson(person) {
     const { role, fullName, email, phone, group } = person;
-    setForm({ role, fullName, email, phone, group });
-    setEditing(person._id);
-    setErrors({});
-    setFormError('');
+    showForm({ role, fullName, email, phone, group }, person._id);
     setStatus('');
     formRef.current.elements.fullName.focus();
   }
 
-  async function remove(person) {
+  async function deletePerson(person) {
     if (!window.confirm('Delete ' + person.fullName + ' from the directory?')) return;
     setBusy(true);
     setStatus('');
     setListError('');
     try {
-      await request(endpoint + '/' + person._id, { method: 'DELETE' });
+      await requestPeople('DELETE', person._id);
       setPeople((previous) => previous.filter((item) => item._id !== person._id));
-      if (editing === person._id) reset();
+      if (editingId === person._id) resetForm();
       setStatus('Person deleted.');
     } catch (error) {
       setListError(error.message);
@@ -121,23 +137,18 @@ function App() {
   }
 
   return createElement(Fragment, null,
-    createElement('header', null, createElement('div', { className: 'wrap masthead' },
-      createElement('h1', null, 'School Directory'),
-      createElement('p', null, 'Manage student and teacher records.')
-    )),
-    createElement('main', { className: 'wrap' },
-      createElement('div', { role: 'status', className: 'status' }, status),
-      createElement('div', { className: 'layout' },
-        createElement(PersonForm, {
-          form, editing, errors, formError, formRef,
-          disabled: busy || loading,
-          onChange: change, onSave: save, onCancel: reset,
-        }),
-        createElement(PeopleList, {
-          people, loading, busy, error: listError,
-          onReload: load, onEdit: edit, onDelete: remove,
-        })
-      )
+    createElement('div', { role: 'status', className: 'status' }, status),
+    createElement('div', { className: 'layout' },
+      createElement(PersonForm, {
+        form, errors, formError, formRef,
+        editing: Boolean(editingId),
+        disabled: busy || loading,
+        onChange: changeField, onSave: savePerson, onCancel: resetForm,
+      }),
+      createElement(PeopleList, {
+        people, loading, busy, error: listError,
+        onReload: loadPeople, onEdit: editPerson, onDelete: deletePerson,
+      })
     )
   );
 }
