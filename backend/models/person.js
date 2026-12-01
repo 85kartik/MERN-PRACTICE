@@ -1,6 +1,6 @@
-import { ObjectId } from 'mongodb';
+const { ObjectId } = require('mongodb');
 
-export function createPersonModel(collection) {
+function createPersonModel(collection) {
   return {
     ensureIndexes() {
       return collection.createIndex({ email: 1 }, { unique: true });
@@ -34,3 +34,5 @@ export function createPersonModel(collection) {
     },
   };
 }
+
+module.exports = { createPersonModel };

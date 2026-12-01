@@ -1,6 +1,6 @@
-import { MongoServerError } from 'mongodb';
+const { MongoServerError } = require('mongodb');
 
-export function handleError(error, _req, res, next) {
+function handleError(error, _req, res, next) {
   if (res.headersSent) return next(error);
 
   if (error instanceof MongoServerError && error.code === 11000) {
@@ -19,3 +19,5 @@ export function handleError(error, _req, res, next) {
   console.error(error.name);
   res.status(500).json({ message: 'The directory could not complete the request.' });
 }
+
+module.exports = { handleError };

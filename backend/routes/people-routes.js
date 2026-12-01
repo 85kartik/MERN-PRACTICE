@@ -1,10 +1,9 @@
-import { Router } from 'express';
-import {
+const express = require('express');
+const {
   listPeople, getPerson, addPerson, updatePerson, deletePerson,
-} from '../controllers/people-controller.js';
-import { validate } from '../../shared/validation.js';
+} = require('../controllers/people-controller');
 
-const router = Router();
+const router = express.Router();
 
 router.get('/', listPeople);
 router.get('/:id', validateId, getPerson);
@@ -19,7 +18,8 @@ function validateId(req, res, next) {
   next();
 }
 
-function validateBody(req, res, next) {
+async function validateBody(req, res, next) {
+  const { validate } = await import('../../shared/validation.js');
   const { data, errors } = validate(req.body);
   if (Object.keys(errors).length) {
     return res.status(400).json({ message: 'Check the highlighted fields.', errors });
@@ -28,4 +28,4 @@ function validateBody(req, res, next) {
   next();
 }
 
-export default router;
+module.exports = router;
