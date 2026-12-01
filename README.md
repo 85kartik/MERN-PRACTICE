@@ -1,6 +1,6 @@
 # School Directory
 
-A MERN project for adding, viewing, editing, and deleting student and teacher records. React handles the form and directory. Express serves the website and REST API, and the official MongoDB driver stores records. The project uses plain CSS and requires no frontend build step.
+A MERN project for adding, viewing, editing, and deleting student and teacher records. React handles the form and directory. Express serves the website and REST API, and Mongoose stores records in MongoDB. The project uses plain CSS and requires no frontend build step.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ The server listens on the local machine and the app does not require accounts.
 
 - `frontend/` contains the React app, form, list, HTML, and CSS.
 - `backend/server.js` starts Express and serves the frontend.
-- `backend/models/` handles MongoDB records and the unique email index.
+- `backend/models/` defines the Mongoose person schema and unique email index.
 - `backend/controllers/` calls the model and sends HTTP responses.
 - `backend/routes/` connects REST endpoints to controllers and validates requests.
 - `backend/config/` configures the MongoDB connection.

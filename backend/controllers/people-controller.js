@@ -1,10 +1,12 @@
-const listPeople = async (req, res) => {
-  const people = await req.app.locals.people.list();
+const Person = require('../models/person');
+
+const listPeople = async (_req, res) => {
+  const people = await Person.find().sort({ createdAt: -1, _id: -1 }).lean();
   return res.json(people);
 };
 
 const getPerson = async (req, res) => {
-  const person = await req.app.locals.people.findById(req.params.id);
+  const person = await Person.findById(req.params.id).lean();
   if (!person) {
     return personNotFound(res);
   }
@@ -12,13 +14,16 @@ const getPerson = async (req, res) => {
 };
 
 const addPerson = async (req, res) => {
-  const person = await req.app.locals.people.create(req.body);
+  const person = await Person.create(req.body);
   res.location(req.baseUrl + '/' + person._id);
   return res.status(201).json(person);
 };
 
 const updatePerson = async (req, res) => {
-  const person = await req.app.locals.people.update(req.params.id, req.body);
+  const person = await Person.findByIdAndUpdate(req.params.id, req.body, {
+    returnDocument: "after",
+    runValidators: true,
+  }).lean();
   if (!person) {
     return personNotFound(res);
   }
@@ -26,7 +31,7 @@ const updatePerson = async (req, res) => {
 };
 
 const deletePerson = async (req, res) => {
-  const deleted = await req.app.locals.people.remove(req.params.id);
+  const deleted = await Person.findByIdAndDelete(req.params.id);
   if (!deleted) {
     return personNotFound(res);
   }

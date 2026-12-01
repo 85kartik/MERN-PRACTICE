@@ -1,13 +1,12 @@
-const { MongoClient } = require('mongodb');
+const mongoose = require('mongoose');
 
-function createDatabaseClient() {
+function connectDatabase() {
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
-  return new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+  return mongoose.connect(uri, {
+    dbName: process.env.MONGODB_DB || 'school_directory',
+    serverSelectionTimeoutMS: 5000,
+    autoIndex: false,
+  });
 }
 
-function getPeopleCollection(client) {
-  const database = client.db(process.env.MONGODB_DB || 'school_directory');
-  return database.collection('people');
-}
-
-module.exports = { createDatabaseClient, getPeopleCollection };
+module.exports = { connectDatabase };

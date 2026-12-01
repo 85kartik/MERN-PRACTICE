@@ -1,9 +1,7 @@
-const { MongoServerError } = require('mongodb');
-
 function handleError(error, _req, res, next) {
   if (res.headersSent) return next(error);
 
-  if (error instanceof MongoServerError && error.code === 11000) {
+  if (error.code === 11000) {
     const message = 'That email is already in the directory.';
     return res.status(409).json({ message, errors: { email: message } });
   }
